@@ -1,0 +1,25 @@
+# Build outputs & debug symbols
+/target/
+**/*.rs.bk
+*.pdb
+*.log
+*.bak
+
+# Local user presets & runtime files
+presets.toml
+
+# Local AI workspace metadata & transcripts
+/.antigravity/
+
+# OS & IDE caches
+.vscode/
+.idea/
+*.iml
+*.swp
+.DS_Store
+Thumbs.db
+
+# Release packages, staging folders, and review dropbox
+/packages/
+/review_inbox/
+*.zip

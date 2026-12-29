@@ -1,0 +1,55 @@
+name: Windows CI & Release Verification
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main, master ]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Run Clippy lints
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run unit tests
+        run: cargo test
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $exe = Get-Item "target\release\alienrgb-rust.exe"
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  alienrgb-rust.exe" | Out-File -FilePath "target\release\SHA256SUMS.txt" -Encoding ascii
+          Get-Content "target\release\SHA256SUMS.txt"
+
+      - name: Upload release artifact & checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: alienrgb-rust-windows-x64
+          path: |
+            target/release/alienrgb-rust.exe
+            target/release/SHA256SUMS.txt
